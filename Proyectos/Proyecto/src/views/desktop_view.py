@@ -5,26 +5,31 @@ from controllers.app_controller import AppController
 from views.responsive_components import PriorityQueueView, StackView, CircularRouteView, MetricsPanelView
 
 def main_view(page: ft.Page):
+    """Función principal que configura la vista de escritorio de la aplicación logística.
+    """
     page.title = "Simulador de Centro Logístico"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.padding = 20
 
     controller = AppController(page)
 
+    # Entradas de texto para capturar datos de pedidos, vehículos y almacenes
     tracking_input = ft.TextField(label="ID Paquete", width=150)
     priority_input = ft.TextField(label="Prioridad (1-10)", width=120)
     plate_input = ft.TextField(label="Placa Vehículo", width=200)
     warehouse_input = ft.TextField(label="Nombre Almacén", width=200)
 
+    # Vistas de la interfaz que reflejan el estado del modelo
     pending_orders_view = PriorityQueueView(controller.engine.pending_orders)
     warehouses_view = CircularRouteView(controller)
     metrics_view = MetricsPanelView(controller) 
     
-    # NUEVO: Separamos en dos contenedores distintos
+    # Contenedores para mostrar la flota de vehículos disponibles y despachados
     available_fleet_container = ft.Row(wrap=True, spacing=20, vertical_alignment=ft.CrossAxisAlignment.START)
     dispatched_fleet_container = ft.Row(wrap=True, spacing=20, vertical_alignment=ft.CrossAxisAlignment.START)
 
     def refresh_views():
+        """Refresca todas las vistas de la interfaz para reflejar el estado actual del modelo."""
         pending_orders_view.update_view()
         warehouses_view.update_view()
         metrics_view.update_view()
@@ -67,6 +72,9 @@ def main_view(page: ft.Page):
         page.update()
 
     def on_add_order(e):
+        """Manejador de evento para agregar un nuevo pedido a la cola de prioridad."""
+        # Validamos que los campos de entrada no estén vacíos y que la prioridad sea un número
+
         if tracking_input.value and priority_input.value.isdigit():
             controller.add_order(tracking_input.value, int(priority_input.value))
             tracking_input.value = ""
@@ -74,35 +82,48 @@ def main_view(page: ft.Page):
             refresh_views()
 
     def on_add_vehicle(e):
-        if plate_input.value:
+        """Manejador de evento para registrar un nuevo vehículo en la flota circular."""
+        
+        if plate_input.value:   
             controller.add_vehicle(plate_input.value)
             plate_input.value = ""
             refresh_views()
 
     def on_add_warehouse(e):
+        """Manejador de evento para agregar un nuevo almacén a la ruta circular."""
+
         if warehouse_input.value:
             controller.add_warehouse(warehouse_input.value)
             warehouse_input.value = ""
             refresh_views()
             
     def on_advance_route(e):
+        """Manejador de evento para avanzar la ruta circular de almacenes."""
+
         controller.advance_route()
         refresh_views()
 
     def on_dispatch(e):
+        """Manejador de evento para despachar el siguiente pedido al vehículo disponible más adecuado."""
+
         controller.dispatch_order()
         refresh_views()
 
     def on_undo(e):
+        """Manejador de evento para deshacer la última acción realizada."""
+
         controller.undo_action()
         refresh_views()
 
     def on_redo(e):
+        """Manejador de evento para rehacer la última acción deshecha."""
+
         controller.redo_action()
         refresh_views()
 
     async def on_run_demo(e):
         """Ejecuta una demostración automática de la aplicación, mostrando la funcionalidad paso a paso."""
+
         # 1. Añadir 5 almacenes uno por uno (más pausado)
         for i in range(1, 6):
             controller.add_warehouse(f"Almacén {i}")
@@ -153,6 +174,7 @@ def main_view(page: ft.Page):
                 refresh_views()
                 await asyncio.sleep(1.5)
 
+    # Construcción de la interfaz principal
     main_simulator_col = ft.Column([
         ft.Text("Simulador Logístico", size=24, weight=ft.FontWeight.BOLD),
         ft.Divider(),
@@ -180,12 +202,10 @@ def main_view(page: ft.Page):
             ft.Button(content=ft.Text("Despachar Siguiente"), on_click=on_dispatch, bgcolor=ft.Colors.GREEN_200),
             ft.Button(content=ft.Text("Deshacer"), on_click=on_undo, bgcolor=ft.Colors.ORANGE_200),
             ft.Button(content=ft.Text("Rehacer"), on_click=on_redo, bgcolor=ft.Colors.BLUE_200),
-            # NUEVO BOTÓN DE DEMOSTRACIÓN:
             ft.Button(content=ft.Text("🤖 Ejecutar Demo"), on_click=on_run_demo, bgcolor=ft.Colors.PURPLE_200)
         ], wrap=True),
         ft.Divider(),
         
-        # NUEVO: Layout dividido para los vehículos
         ft.Text("Carga de Vehículos (Disponibles):", weight=ft.FontWeight.BOLD),
         available_fleet_container,
         ft.Divider(),
@@ -194,7 +214,7 @@ def main_view(page: ft.Page):
         dispatched_fleet_container
         
     ], expand=2, scroll=ft.ScrollMode.AUTO)
-
+    
     main_layout = ft.Row([
         main_simulator_col,
         ft.VerticalDivider(width=20, color=ft.Colors.GREY_300),

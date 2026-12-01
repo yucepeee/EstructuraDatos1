@@ -12,6 +12,8 @@ class StackView(ft.Column):
         self.update_view()
 
     def update_view(self):
+        """Actualiza la vista de la pila según el estado actual del modelo."""
+        
         self.controls.clear()
         current = self.stack_model.top
         while current:
@@ -47,6 +49,8 @@ class PriorityQueueView(ft.Row):
             return ft.Colors.GREEN_500
 
     def update_view(self):
+        """Actualiza la vista de la cola de prioridad según el estado actual del modelo."""
+
         self.controls.clear()
         current = self.queue_model.head
         while current:
@@ -116,12 +120,13 @@ class CircularRouteView(ft.Row):
                 break
 
 class MetricsPanelView(ft.Column):
+    """
+    Vista para mostrar las métricas de rendimiento del sistema.
+    """
     def __init__(self, controller):
         super().__init__(spacing=10)
         self.controller = controller
         
-        import sys
-        from models.structures import Node
         self.base_node_memory = sys.getsizeof(Node(None))
         
         self.op_count_text = ft.Text("Operaciones (Totales): 0", weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_600)
@@ -143,7 +148,7 @@ class MetricsPanelView(ft.Column):
         )
         
         self.controls = [
-            ft.Text("Análisis y Rendimiento En Vivo", size=18, weight=ft.FontWeight.BOLD),
+            ft.Text("Análisis y Rendimiento ", size=18, weight=ft.FontWeight.BOLD),
             self.op_count_text,
             self.memory_text,
             self.time_text,
@@ -151,6 +156,8 @@ class MetricsPanelView(ft.Column):
         ]
 
     def count_total_nodes(self):
+        """Cuenta el número total de nodos en todas las estructuras de datos dinámicas del sistema.
+        """
         count = 0
         if self.controller.engine.warehouses.head:
             curr = self.controller.engine.warehouses.head
@@ -179,6 +186,8 @@ class MetricsPanelView(ft.Column):
         return count
 
     def update_view(self):
+        """Actualiza los textos y métricas de la vista según el estado actual del controlador y del modelo."""
+
         # Actualizar textos
         self.op_count_text.value = f"Operaciones (Totales): {self.controller.operation_count}"
         self.time_text.value = f"Tiempo de ejecución CPU: {self.controller.last_exec_time:.4f} ms"

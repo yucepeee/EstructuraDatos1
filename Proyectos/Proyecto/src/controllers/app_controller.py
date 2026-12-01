@@ -6,9 +6,9 @@ import time
 class AppController:
     def __init__(self, page):
         
-        self.page = page
-        self.engine = LogisticEngine()
-        self.engine.warehouses = CircularDoublyLinkedList()
+        self.page = page  
+        self.engine = LogisticEngine()  
+        self.engine.warehouses = CircularDoublyLinkedList() 
         
         self.current_truck_node = None # Puntero para rastrear en qué almacén está el camión actualmente en la animación
         
@@ -28,7 +28,7 @@ class AppController:
         start = time.perf_counter()
         result = func(*args)
         end = time.perf_counter()
-
+        
         self.last_exec_time = (end - start) * 1000 
         self.last_action_type = action_type
         self.last_steps = steps_taken 
@@ -39,7 +39,7 @@ class AppController:
         """
         Agrega un nuevo almacén a la lista circular de la red logística.
         """
-        if name:
+        if name:    
             self._measure_time("insert", 1, self.engine.warehouses.append, name)
             # Si es el primer almacén, posicionamos el camión de ruta allí
             if not self.current_truck_node:
@@ -54,7 +54,7 @@ class AppController:
             return False
         curr = self.engine.vehicle_fleet.tail.next
         start = curr
-        while True:
+        while True: 
             if curr.data.current_load_weight() >= curr.data.max_capacity:
                 return True
             curr = curr.next
@@ -114,7 +114,7 @@ class AppController:
 
     def add_order(self, tracking_id, priority):
         """
-        Ingresa un nuevo pedido a la cola de prioridad del motor.
+        Ingresa un nuevo pedido a la cola de prioridad .
         """
         if tracking_id and priority:
             current_size = self.engine.pending_orders._size
@@ -161,7 +161,8 @@ class AppController:
         """
         Lógica interna que busca el paquete en la cola, lo desenlaza y lo vuelve a apilar en el camión.
         """
-        action_dict = self.engine.action_manager.redo()
+        action_dict = self.engine.action_manager.redo() 
+        # Si la acción es un despacho, buscamos el paquete en la cola y lo volvemos a apilar en el camión
         if action_dict and action_dict.get("action") == "dispatch":
             package = action_dict.get("package")
             vehicle = action_dict.get("vehicle")
