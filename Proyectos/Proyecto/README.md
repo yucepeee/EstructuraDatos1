@@ -1,4 +1,4 @@
-# 🚚 Simulador de Centro Logístico
+# 🚚 Simulador de Logística Inteligente y Despacho de Recursos
 
 Aplicación educativa de escritorio desarrollada con **Python** y **Flet** para
 visualizar el funcionamiento de un centro logístico y comparar estructuras de
@@ -42,6 +42,7 @@ prioridades enteras positivas sin limitar el valor superior.
 
 ---
 
+
 ## 🧠 Estructuras de datos implementadas
 
 Las implementaciones manuales se encuentran en
@@ -61,6 +62,34 @@ estructuras de colección equivalentes para representar sus operaciones
 principales.
 
 ---
+## 🗂️ Arquitectura
+
+```text
+src/
+├── main.py                       # Punto de entrada de Flet
+├── controllers/
+│   └── app_controller.py         # Coordinación y medición de operaciones
+├── models/
+│   ├── logistic_engine.py        # Paquetes, vehículos, almacenes y despachos
+│   └── structures.py             # Implementaciones enlazadas
+├── views/
+│   ├── desktop_view.py           # Interfaz principal
+│   └── responsive_components.py  # Componentes visuales y métricas
+├── test_engine.py                # Pruebas del motor logístico
+└── test_structures.py            # Pruebas de las estructuras
+```
+
+El proyecto sigue una separación entre modelo, controlador y vista:
+
+```mermaid
+flowchart LR
+    A[Vista Flet] --> B[AppController]
+    B --> C[LogisticEngine]
+    C --> D[PriorityQueue]
+    C --> E[CircularQueue]
+    C --> F[Stack]
+    C --> G[Listas enlazadas]
+```
 
 ## ⏱️ Análisis de complejidad temporal
 
@@ -154,34 +183,6 @@ complejidad depende de la cantidad de datos introducidos y despachados.
 
 ---
 
-## 🗂️ Arquitectura
-
-```text
-src/
-├── main.py                       # Punto de entrada de Flet
-├── controllers/
-│   └── app_controller.py         # Coordinación y medición de operaciones
-├── models/
-│   ├── logistic_engine.py        # Paquetes, vehículos, almacenes y despachos
-│   └── structures.py             # Implementaciones enlazadas
-├── views/
-│   ├── desktop_view.py           # Interfaz principal
-│   └── responsive_components.py  # Componentes visuales y métricas
-├── test_engine.py                # Pruebas del motor logístico
-└── test_structures.py            # Pruebas de las estructuras
-```
-
-El proyecto sigue una separación entre modelo, controlador y vista:
-
-```mermaid
-flowchart LR
-    A[Vista Flet] --> B[AppController]
-    B --> C[LogisticEngine]
-    C --> D[PriorityQueue]
-    C --> E[CircularQueue]
-    C --> F[Stack]
-    C --> G[Listas enlazadas]
-```
 
 ### Diagrama de clases
 
