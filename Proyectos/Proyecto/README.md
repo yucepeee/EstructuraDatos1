@@ -62,6 +62,98 @@ principales.
 
 ---
 
+## ⏱️ Análisis de complejidad temporal
+
+En esta sección, `n` representa la cantidad de elementos recorridos por la
+operación: nodos de una lista o cola, vehículos de la flota o paquetes de una
+pila. Las complejidades corresponden al peor caso, salvo que se indique
+expresamente.
+
+### Implementaciones de estructuras
+
+| Método | Complejidad | Motivo |
+| --- | --- | --- |
+| `Node.__init__` | **O(1)** | Inicializa datos y enlaces sin recorrer elementos. |
+| `DoublyLinkedList.__init__` | **O(1)** | Inicializa referencias y contador. |
+| `DoublyLinkedList.append` | **O(1)** | Usa `tail`; no recorre la lista. |
+| `DoublyLinkedList.prepend` | **O(1)** | Modifica directamente `head`. |
+| `DoublyLinkedList.remove` | **O(n)** | Puede buscar el elemento desde `head` hasta encontrarlo o llegar al final. |
+| `DoublyLinkedList.search` | **O(n)** | Recorre secuencialmente los nodos hasta encontrar el dato. |
+| `Stack.__init__` | **O(1)** | Inicializa la cima y el contador. |
+| `Stack.push` | **O(1)** | Inserta directamente sobre `top`. |
+| `Stack.pop` | **O(1)** | Extrae directamente el elemento superior. |
+| `Stack.is_empty` | **O(1)** | Comprueba una única referencia. |
+| `UndoRedoManager.__init__` | **O(1)** | Crea dos pilas vacías. |
+| `UndoRedoManager.record_action` | **O(1)** | Empuja una acción y reemplaza la pila de rehacer. |
+| `UndoRedoManager.undo` | **O(1)** | Realiza `pop` y `push` constantes. |
+| `UndoRedoManager.redo` | **O(1)** | Realiza `pop` y `push` constantes. |
+| `CircularQueue.__init__` | **O(1)** | Inicializa `tail` y contador. |
+| `CircularQueue.enqueue` | **O(1)** | Actualiza enlaces alrededor de `tail`. |
+| `CircularQueue.dequeue` | **O(1)** | Lee el primero mediante `tail.next` y actualiza la cola. |
+| `PriorityQueue.__init__` | **O(1)** | Inicializa `head` y contador. |
+| `PriorityQueue.enqueue` | **O(n)** | Busca la posición según la prioridad y mantiene el orden estable. |
+| `PriorityQueue.dequeue` | **O(1)** | El elemento máximo permanece siempre en `head`. |
+| `CircularDoublyLinkedList.__init__` | **O(1)** | Inicializa referencias y contador. |
+| `CircularDoublyLinkedList.append` | **O(1)** | Se enlaza directamente con `tail` y `head`. |
+
+### Motor logístico
+
+| Método | Complejidad | Motivo |
+| --- | --- | --- |
+| `Package.__init__` | **O(1)** | Asigna identificador y prioridad. |
+| `Package.get_weight` | **O(1)** | Realiza comparaciones constantes. |
+| `Vehicle.__init__` | **O(1)** | Crea la pila y asigna la capacidad. |
+| `Vehicle.current_load_weight` | **O(n)** | Recorre todos los paquetes de la carga de la pila. |
+| `Warehouse.__init__` | **O(1)** | Asigna el nombre y crea una lista vacía. |
+| `LogisticEngine.__init__` | **O(1)** | Inicializa las estructuras principales. |
+| `LogisticEngine.add_warehouse` | **O(1)** | Agrega al final y registra una acción constante. |
+| `LogisticEngine.register_vehicle` | **O(1)** | Encola el vehículo al final de la cola circular. |
+| `LogisticEngine.receive_order` | **O(n)** | Inserta el pedido en la cola de prioridad recorriendo la posición adecuada. |
+| `LogisticEngine.dispatch_next_order` | **O(n)** | Busca entre los vehículos y calcula cargas de sus pilas; también puede reinsertar el pedido con costo lineal. |
+
+### Controlador
+
+| Método | Complejidad | Motivo |
+| --- | --- | --- |
+| `AppController.__init__` | **O(1)** | Inicializa el motor y las variables de medición. |
+| `AppController._measure_time` | **O(1)** adicional | El envoltorio solo mide y registra; el costo total depende del método ejecutado. |
+| `AppController.add_warehouse` | **O(1)** | Delegado a una inserción constante en la lista circular. |
+| `AppController.has_dispatched_vehicles` | **O(n)** | Recorre toda la cola circular de vehículos. |
+| `AppController._empty_dispatched_vehicles` | **O(n)** | Recorre vehículos y puede desapilar todos los paquetes cargados. |
+| `AppController.advance_route` | **O(n)** | Avanza en O(1), pero una vuelta completa puede verificar y vaciar todos los vehículos. |
+| `AppController.add_vehicle` | **O(1)** | Delegado al encolamiento constante de la flota. |
+| `AppController.add_order` | **O(n)** | `receive_order` recorre la cola de prioridad para encontrar la posición. |
+| `AppController.dispatch_order` | **O(n)** | Delegado a la búsqueda del vehículo y al cálculo de las cargas. |
+| `AppController.undo_action` | **O(1)** adicional | Ejecuta `_undo_logic`; el retorno a la cola puede ser lineal. |
+| `AppController._undo_logic` | **O(n)** | Extrae el paquete y lo vuelve a insertar en la cola de prioridad. |
+| `AppController.redo_action` | **O(n)** | Ejecuta el cálculo de pasos y delega a `_redo_logic`. |
+| `AppController._redo_logic` | **O(n)** | Busca el paquete recorriendo la cola de prioridad antes de reapilarlo. |
+
+### Vistas y métricas
+
+| Método | Complejidad | Motivo |
+| --- | --- | --- |
+| `StackView.__init__` | **O(n)** | Construye la vista recorriendo inicialmente todos los paquetes de la pila. |
+| `StackView.update_view` | **O(n)** | Recorre cada elemento de la pila para crear sus componentes visuales. |
+| `PriorityQueueView.__init__` | **O(n)** | Actualiza inicialmente la vista completa de la cola. |
+| `PriorityQueueView.get_color_by_priority` | **O(1)** | Solo compara rangos de prioridad. |
+| `PriorityQueueView.update_view` | **O(n)** | Recorre cada pedido y crea su tarjeta. |
+| `CircularRouteView.__init__` | **O(n)** | Construye inicialmente la representación de todos los almacenes. |
+| `CircularRouteView.update_view` | **O(n)** | Recorre circularmente la ruta completa. |
+| `MetricsPanelView.__init__` | **O(1)** | Crea controles y una tabla de tamaño fijo. |
+| `MetricsPanelView.count_total_nodes` | **O(n)** | Cuenta almacenes, pedidos, vehículos y paquetes de todas las cargas. |
+| `MetricsPanelView.update_view` | **O(n)** | Cuenta todos los nodos y actualiza métricas y controles. |
+| `refresh_views` | **O(n)** | Actualiza cola, ruta, métricas y recorre la flota completa. |
+
+Los manejadores de interfaz de `desktop_view.py` (`on_add_order`,
+`on_add_vehicle`, `on_add_warehouse`, `on_advance_route`, `on_dispatch`,
+`on_undo` y `on_redo`) tienen el costo del método del controlador que invocan
+y luego ejecutan `refresh_views`, por lo que su costo práctico es lineal,
+O(n). `on_run_demo` ejecuta varias operaciones una tras otra, así que su
+complejidad depende de la cantidad de datos introducidos y despachados.
+
+---
+
 ## 🗂️ Arquitectura
 
 ```text
@@ -89,6 +181,118 @@ flowchart LR
     C --> E[CircularQueue]
     C --> F[Stack]
     C --> G[Listas enlazadas]
+```
+
+### Diagrama de clases
+
+```mermaid
+classDiagram
+    class Node {
+        +data
+        +next
+        +prev
+    }
+
+    class DoublyLinkedList {
+        +head
+        +tail
+        +append(data) O(1)
+        +prepend(data) O(1)
+        +remove(data) O(n)
+        +search(data) O(n)
+    }
+
+    class CircularDoublyLinkedList {
+        +head
+        +tail
+        +append(data) O(1)
+    }
+
+    class Stack {
+        +top
+        +push(data) O(1)
+        +pop() O(1)
+        +is_empty() O(1)
+    }
+
+    class UndoRedoManager {
+        +undo_stack
+        +redo_stack
+        +record_action(action) O(1)
+        +undo() O(1)
+        +redo() O(1)
+    }
+
+    class CircularQueue {
+        +tail
+        +enqueue(data) O(1)
+        +dequeue() O(1)
+    }
+
+    class PriorityQueue {
+        +head
+        +enqueue(data, priority) O(n)
+        +dequeue() O(1)
+    }
+
+    class Package {
+        +tracking_id
+        +priority
+        +get_weight() O(1)
+    }
+
+    class Vehicle {
+        +plate_number
+        +cargo
+        +max_capacity
+        +current_load_weight() O(n)
+    }
+
+    class Warehouse {
+        +name
+        +inventory
+    }
+
+    class LogisticEngine {
+        +warehouses
+        +pending_orders
+        +vehicle_fleet
+        +action_manager
+        +add_warehouse(name) O(1)
+        +register_vehicle(plate) O(1)
+        +receive_order(id, priority) O(n)
+        +dispatch_next_order() O(n)
+    }
+
+    class AppController {
+        +engine
+        +add_warehouse(name) O(1)
+        +has_dispatched_vehicles() O(n)
+        +advance_route() O(n)
+        +add_vehicle(plate) O(1)
+        +add_order(id, priority) O(n)
+        +dispatch_order() O(n)
+        +undo_action() O(n)
+        +redo_action() O(n)
+    }
+
+    DoublyLinkedList "1" *-- "0..*" Node
+    CircularDoublyLinkedList "1" *-- "0..*" Node
+    CircularQueue "1" *-- "0..*" Node
+    PriorityQueue "1" *-- "0..*" Node
+    Stack "1" *-- "0..*" Node
+    UndoRedoManager "1" *-- "2" Stack
+    Vehicle "1" *-- "1" Stack
+    Vehicle "1" o-- "0..*" Package
+    Warehouse "1" *-- "1" DoublyLinkedList
+    LogisticEngine "1" *-- "1" DoublyLinkedList
+    LogisticEngine "1" *-- "1" CircularQueue
+    LogisticEngine "1" *-- "1" PriorityQueue
+    LogisticEngine "1" *-- "1" UndoRedoManager
+    LogisticEngine "1" o-- "0..*" Warehouse
+    LogisticEngine "1" o-- "0..*" Package
+    LogisticEngine "1" o-- "0..*" Vehicle
+    AppController "1" *-- "1" LogisticEngine
 ```
 
 ---
